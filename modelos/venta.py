@@ -2,8 +2,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Optional
 
-from detalle_venta import DetalleVenta
-from usuario import Usuario
+from modelos.detalle_venta import DetalleVenta
+from modelos.usuario import Usuario
 
 @dataclass
 class Venta:
@@ -11,10 +11,10 @@ class Venta:
     nombre_cliente: str
     fecha: datetime
     detalles: list[DetalleVenta]
-    estado: str = "Activa"
     metodo_pago: str
     descuento: float
     usuario: Usuario
+    estado: str = "Activa"
     id: Optional[int] = field(default=None)
     
     ESTADOS_VENTAS = (

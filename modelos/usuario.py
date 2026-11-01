@@ -11,7 +11,7 @@ class Usuario:
     id: Optional[int] = field(default=None)
 
     TIPOS_ROLES = (
-        "Admnistrador", 
+        "Administrador", 
         "Vendedor"
     )
 

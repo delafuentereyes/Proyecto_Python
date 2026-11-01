@@ -20,7 +20,7 @@ def modificar(usu: Usuario) -> Usuario:
             u.nombre_completo = usu.nombre_completo
             u.nombre_usuario = usu.nombre_usuario
             u.password = usu.password
-            u.tipo_usuario = usu.tipo_usuario
+            u.rol = usu.rol
             break
     return usu
 
@@ -38,18 +38,18 @@ def leer_todos() -> list[Usuario]:
     """Consultar todos los usuarios"""
     return usuarios
 
-def leer_por_id(usu_id: int) -> Usuario:
+def leer_por_id(usu_id: int) -> Usuario | None:
     """Buscar un usuario por ID de la BD"""
-    usuario: Usuario
+    usuario = None
     for u in usuarios:
         if usu_id == u.id:
             usuario = u
             break
     return usuario
 
-def leer_por_nombre_usuario(nombre_usuario: str) -> Usuario:
+def leer_por_nombre_usuario(nombre_usuario: str) -> Usuario | None:
     """Buscar un usuario por nombre de usuario del sistema"""
-    usuario: Usuario
+    usuario = None
     for u in usuarios:
         if nombre_usuario == u.nombre_usuario:
             usuario = u

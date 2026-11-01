@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field
 from typing import Optional
 
-from producto import Producto
+from modelos.producto import Producto
 
 @dataclass
 class DetalleVenta:

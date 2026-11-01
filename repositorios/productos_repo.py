@@ -40,18 +40,18 @@ def eliminar(prod_id: int) -> bool:
 def leer_todos() -> list[Producto]:
     return productos
 
-def leer_por_id(prod_id: int) -> Producto:
+def leer_por_id(prod_id: int) -> Producto | None:
     """Buscar el producto por ID de la BD"""
-    producto: Producto
+    producto = None
     for p in productos:
         if prod_id == p.id:
             producto = p
             break
     return producto
 
-def leer_por_codigo(codigo: str) -> Producto:
+def leer_por_codigo(codigo: str) -> Producto | None:
     """Buscar el producto por código único"""
-    producto: Producto
+    producto = None
     for p in productos:
         if codigo == p.codigo:
             producto = p
