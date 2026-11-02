@@ -35,5 +35,5 @@ class Producto:
         return (
             f"{self.codigo} - {self.nombre} - {self.categoria} - "
             f"{self.consola} - {self.condicion} - "
-            f"₡{self.precio_bruto} - Stock: {self.stock}"
+            f"₡{self.precio_bruto:,.2f} - Stock: {self.stock}"
         )

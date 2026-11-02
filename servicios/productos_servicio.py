@@ -4,12 +4,10 @@ from excepciones import app_excepciones
 
 CONSTANTES_PRODUCTOS = Producto
 
-def validar(codigo: str, nombre: str, 
-            categoria: str, consola: str,
+def validar(nombre: str, categoria: str, consola: str,
             condicion: str, precio_bruto: str,
             stock: str, producto_id: int | None = None):
 
-    codigo = codigo.strip().upper()
     nombre = nombre.strip()
     categoria = categoria.strip().title()
     consola = consola.strip()
@@ -20,9 +18,6 @@ def validar(codigo: str, nombre: str,
         stock = int(stock)
     except ValueError:
         raise app_excepciones.DatosInvalidosError("El precio debe ser numérico y el stock debe ser un número entero")
-
-    if not codigo:
-        raise app_excepciones.DatosInvalidosError("El código del producto es obligatorio", field="codigo")
 
     if not nombre:
         raise app_excepciones.DatosInvalidosError("El nombre del producto es obligatorio", field="nombre")
@@ -42,46 +37,45 @@ def validar(codigo: str, nombre: str,
     if stock < 0:
         raise app_excepciones.DatosInvalidosError("El stock no puede ser negativo", field="stock")
 
-    for prod in productos_repo.leer_todos():
-        if codigo == prod.codigo and producto_id != prod.id:
-            raise app_excepciones.DatosInvalidosError(
-                f"Ya existe un producto con ese código: {prod.codigo} - {prod.nombre}", field="codigo"
-            )
-    return (codigo, nombre, categoria, consola, condicion, precio_bruto, stock)
+    return (nombre, categoria, consola, condicion, precio_bruto, stock)
 
-def crear(codigo: str, nombre: str,
-          categoria: str, consola: str,
+def crear(nombre: str, categoria: str, consola: str,
           condicion: str, precio_bruto: str, stock: str):
     try:
-        (codigo, nombre, categoria, consola, condicion, 
-         precio_bruto, stock) = validar(codigo, nombre,
-                                        categoria, consola,
-                                        condicion, precio_bruto, 
-                                        stock)
+        (nombre, categoria, consola, condicion,
+         precio_bruto, stock) = validar(nombre, categoria, consola,
+                                        condicion, precio_bruto, stock)
 
-        producto = CONSTANTES_PRODUCTOS(codigo, nombre, categoria, consola, 
+        producto = CONSTANTES_PRODUCTOS(None, nombre, categoria, consola,
                                         condicion, precio_bruto, stock)
 
         resultado = productos_repo.crear(producto)
         return resultado
-    except Exception:
-        raise Exception("No se creó el producto")
+    except app_excepciones.AppError:
+        raise
+    except Exception as error:
+        raise Exception("No se creó el producto") from error
     
-def modificar(producto_id: int, codigo: str, nombre: str, categoria: str,
-              consola: str, condicion: str, precio_bruto: str, stock: str):
+def modificar(producto_id: int, nombre: str, categoria: str, consola: str, 
+              condicion: str, precio_bruto: str, stock: str):
     try:
-        (codigo, nombre, categoria, consola, 
-         condicion, precio_bruto, stock) = validar(codigo, nombre, categoria,
-                                                   consola, condicion, precio_bruto,
-                                                   stock, producto_id)
+        (nombre, categoria, consola, condicion,
+         precio_bruto, stock) = validar( nombre, categoria, consola,
+                                        condicion, precio_bruto, stock, producto_id)
 
         producto = leer_por_id(producto_id)
-        producto = CONSTANTES_PRODUCTOS(codigo, nombre, categoria, consola, 
-                                        condicion, precio_bruto, stock, producto.id)
+
+        producto = CONSTANTES_PRODUCTOS(
+            producto.codigo, nombre, categoria, consola,
+            condicion, precio_bruto, stock, producto.id
+        )
+
         resultado = productos_repo.modificar(producto)
         return resultado
-    except Exception:
-        raise Exception("No se modificó el producto")
+    except app_excepciones.AppError:
+        raise
+    except Exception as error:
+        raise Exception("No se modificó el producto") from error
     
 def leer_todos() -> list[Producto]:
     return productos_repo.leer_todos()
@@ -106,5 +100,7 @@ def eliminar(producto_id: int) -> bool:
 
         resultado = productos_repo.eliminar(producto.id)
         return resultado
-    except Exception:
-        raise Exception("No se eliminó el producto")
+    except app_excepciones.AppError:
+        raise
+    except Exception as error:
+        raise Exception("No se creó el producto") from error
