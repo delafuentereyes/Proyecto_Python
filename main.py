@@ -16,9 +16,9 @@ def menu_principal():
         elif opcion == "2":
             usuarios_menu.menu_usuarios()
         elif opcion == "3":
-            print("Gestión de ventas pendiente")
+            ventas_menu.menu_ventas()
         elif opcion == "4":
-            print("Reportes pendientes")
+            print("PENDIENTE")
         elif opcion == "0":
             print("Saliendo del sistema...")
             break

@@ -77,11 +77,10 @@ def consultar_productos():
 def buscar_producto_por_codigo():
     print("\n===== BUSCAR PRODUCTO =====")
 
-    print("\nTipos de códigos disponibles:")
-    print("VJ-0000 - Videojuegos")
-    print("CON-0000 - Consolas")
-    print("ACC-0000 - Accesorios")
-    print("FIG-0000 - Figuras")
+    productos = productos_servicio.leer_todos()
+    print("\nProductos presentes en el sistema:")
+    for producto in productos:
+        print(f"{producto.codigo} - {producto.nombre}")
 
     print("\nIngrese el código completo del producto que desea consultar.")
     codigo = input("Código: ")
@@ -97,11 +96,10 @@ def buscar_producto_por_codigo():
 def modificar_producto():
     print("\n===== MODIFICAR PRODUCTO =====")
 
-    print("\nTipos de códigos disponibles:")
-    print("VJ-0000 - Videojuegos")
-    print("CON-0000 - Consolas")
-    print("ACC-0000 - Accesorios")
-    print("FIG-0000 - Figuras")
+    productos = productos_servicio.leer_todos()
+    print("\nProductos en el sistema:")
+    for producto in productos:
+        print(f"{producto.codigo} - {producto.nombre}")
 
     codigo = input("\nIngrese el código del producto: ")
 
@@ -148,9 +146,9 @@ def eliminar_producto():
     print("\n===== ELIMINAR PRODUCTO =====")
     
     productos = productos_servicio.leer_todos()
-    print("\nProductos presentes en el sistema:")
+    print("\nProductos en el sistema:")
     for producto in productos:
-        print(producto)
+        print(f"{producto.codigo} - {producto.nombre}")
     
     codigo = input("\nIngrese el código del producto: ")
 
