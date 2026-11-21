@@ -1,15 +1,10 @@
+import sqlite3
+
 from modelos.producto import Producto
+from utilidades.conexion import conexion
+
 
 CONSTANTES_PRODUCTO = Producto
-productos: list[Producto] = []
-_ultimo_id_ = 0
-
-_ultimos_codigos = {
-    "Videojuego": 0,
-    "Consola": 0,
-    "Accesorio": 0,
-    "Figura": 0
-}
 
 _PREFIJOS_CATEGORIA = {
     "Videojuego": "VJ",
@@ -18,53 +13,78 @@ _PREFIJOS_CATEGORIA = {
     "Figura": "FIG"
 }
 
+def convert_producto(fila: sqlite3.Row) -> Producto | None:
+    """Convertir una fila de la BD en un objeto Producto"""
+    if fila is None:
+        return None
+
+    return Producto(
+        id=fila["id"],
+        codigo=fila["codigo"],
+        nombre=fila["nombre"],
+        categoria=fila["categoria"],
+        consola=fila["consola"],
+        condicion=fila["condicion"],
+        precio_bruto=fila["precio_bruto"],
+        stock=fila["stock"]
+    )
+
 def crear(prod: Producto) -> Producto:
     """Agregar un producto"""
-    global _ultimo_id_
+    with conexion() as con:
 
-    _ultimo_id_ += 1
-    _ultimos_codigos[prod.categoria] += 1
+        con.execute("""UPDATE contadores_productos
+                    SET ultimo_consecutivo = ultimo_consecutivo + 1
+                    WHERE categoria = ?""", (prod.categoria,)
+                    )
 
-    prefijo = _PREFIJOS_CATEGORIA[prod.categoria]
-    consecutivo = _ultimos_codigos[prod.categoria]
+        fila = con.execute("""SELECT ultimo_consecutivo
+                           FROM contadores_productos
+                           WHERE categoria = ?""", (prod.categoria,)).fetchone()
+        if fila is None:
+            raise ValueError("No existe un contador para esta categoría")
 
-    prod.id = _ultimo_id_
-    prod.codigo = f"{prefijo}-{consecutivo:04d}"
+        prefijo = _PREFIJOS_CATEGORIA[prod.categoria]
+        consecutivo = fila["ultimo_consecutivo"]
 
-    productos.append(prod)
+        prod.codigo = f"{prefijo}-{consecutivo:04d}"
+
+        cursor = con.execute("""INSERT INTO productos 
+                             (codigo, nombre, categoria, consola, condicion, precio_bruto, stock)
+                             VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                             (prod.codigo, prod.nombre, prod.categoria, prod.consola, prod.condicion, prod.precio_bruto,prod.stock)
+                             )
+        prod.id = cursor.lastrowid
     return prod
-
 
 def modificar(prod: Producto) -> Producto:
     """Modificar valores de un producto"""
-    for p in productos:
-        if prod.id == p.id:
-            p.codigo = prod.codigo
-            p.nombre = prod.nombre
-            p.categoria = prod.categoria
-            p.consola = prod.consola
-            p.condicion = prod.condicion
-            p.precio_bruto = prod.precio_bruto
-            p.stock = prod.stock
-            break
+    with conexion() as con:
+        con.execute("""UPDATE productos
+                    SET codigo = ?, nombre = ?, categoria = ?,
+                    consola = ?, condicion = ?, precio_bruto = ?, stock = ?
+                    WHERE id = ?""",
+                    (prod.codigo, prod.nombre, prod.categoria, prod.consola, prod.condicion, prod.precio_bruto, prod.stock, prod.id)
+                    )
     return prod
 
 def eliminar(prod_id: int) -> bool:
     """Eliminar el producto"""
-    eliminado = False
-    for p in productos:
-        if prod_id == p.id:
-            productos.remove(p)
-            eliminado = True
-            break
-    return eliminado
+    with conexion() as con:
+        cursor = con.execute("DELETE FROM productos WHERE id = ?",
+                             (prod_id,)
+                             )
+    return cursor.rowcount > 0
 
 def leer_todos() -> list[Producto]:
-    return productos
+    """Leer todos los productos"""
+    with conexion() as con:
+        filas = con.execute("SELECT * FROM productos ORDER BY id").fetchall()
+    return [convert_producto(fila) for fila in filas]
 
 def generar_stock_bajo():
     """Generar productos con existencias bajas"""
-    for p in productos:
+    for p in leer_todos():
         if p.categoria == "Videojuego" and p.stock < 4:
             yield p
         elif p.categoria == "Consola" and p.stock <= 3:
@@ -76,18 +96,12 @@ def generar_stock_bajo():
 
 def leer_por_id(prod_id: int) -> Producto | None:
     """Buscar el producto por ID de la BD"""
-    producto = None
-    for p in productos:
-        if prod_id == p.id:
-            producto = p
-            break
-    return producto
+    with conexion() as con:
+        fila = con.execute("SELECT * FROM productos WHERE id = ?", (prod_id,)).fetchone()
+    return convert_producto(fila)
 
 def leer_por_codigo(codigo: str) -> Producto | None:
     """Buscar el producto por código único"""
-    producto = None
-    for p in productos:
-        if codigo == p.codigo:
-            producto = p
-            break
-    return producto
+    with conexion() as con:
+        fila = con.execute("SELECT * FROM productos WHERE codigo = ?", (codigo,)).fetchone()
+    return convert_producto(fila)
