@@ -1,57 +1,62 @@
+import sqlite3
+
 from modelos.usuario import Usuario
+from utilidades.conexion import conexion
 
 CONSTANTES_USUARIO = Usuario
-usuarios: list[Usuario] = []
-_ultimo_id_ = 0
+
+def convert_usuario(fila: sqlite3.Row) -> Usuario | None:
+    """Convertir una fila de la BD en un objeto Usuario"""
+    if fila is None:
+        return None
+
+    return Usuario(
+        id=fila["id"],
+        nombre_completo=fila["nombre_completo"],
+        nombre_usuario=fila["nombre_usuario"],
+        password=fila["password"],
+        rol=fila["rol"]
+    )
 
 def crear(usu: Usuario) -> Usuario:
     """Agregar un usuario"""
-    global _ultimo_id_
-    _ultimo_id_ += 1
-
-    usu.id = _ultimo_id_
-    usuarios.append(usu)
+    with conexion() as con:
+        cursor = con.execute("""INSERT INTO usuarios (nombre_completo, nombre_usuario, password, rol)
+                             VALUES (?, ?, ?, ?)""",
+                             (usu.nombre_completo, usu.nombre_usuario, usu.password, usu.rol)
+                             )
+        usu.id = cursor.lastrowid
     return usu
 
 def modificar(usu: Usuario) -> Usuario:
     """Modificar los valores de un usuario"""
-    for u in usuarios:
-        if usu.id == u.id:
-            u.nombre_completo = usu.nombre_completo
-            u.nombre_usuario = usu.nombre_usuario
-            u.password = usu.password
-            u.rol = usu.rol
-            break
+    with conexion() as con:
+        con.execute("""UPDATE usuarios SET nombre_completo = ?, nombre_usuario = ?, password = ?, rol = ?
+                    WHERE id = ?""", 
+                    (usu.nombre_completo, usu.nombre_usuario, usu.password, usu.rol, usu.id)
+                    )
     return usu
 
 def eliminar(usu_id: int) -> bool:
     """Eliminar un usuario"""
-    eliminado = False
-    for u in usuarios:
-        if usu_id == u.id:
-            usuarios.remove(u)
-            eliminado = True
-            break
-    return eliminado
+    with conexion() as con:
+        cursor = con.execute("DELETE FROM usuarios WHERE id = ?", (usu_id,))
+    return cursor.rowcount > 0
 
 def leer_todos() -> list[Usuario]:
     """Consultar todos los usuarios"""
-    return usuarios
+    with conexion() as con:
+        filas = con.execute("SELECT * FROM usuarios ORDER BY id").fetchall()
+    return [convert_usuario(fila) for fila in filas]
 
 def leer_por_id(usu_id: int) -> Usuario | None:
     """Buscar un usuario por ID de la BD"""
-    usuario = None
-    for u in usuarios:
-        if usu_id == u.id:
-            usuario = u
-            break
-    return usuario
+    with conexion() as con:
+        fila = con.execute("SELECT * FROM usuarios WHERE id = ?", (usu_id,)).fetchone()
+    return convert_usuario(fila)
 
 def leer_por_nombre_usuario(nombre_usuario: str) -> Usuario | None:
     """Buscar un usuario por nombre de usuario del sistema"""
-    usuario = None
-    for u in usuarios:
-        if nombre_usuario == u.nombre_usuario:
-            usuario = u
-            break
-    return usuario
+    with conexion() as con:
+        fila = con.execute("SELECT * FROM usuarios WHERE nombre_usuario = ?", (nombre_usuario,)).fetchone()
+    return convert_usuario(fila)

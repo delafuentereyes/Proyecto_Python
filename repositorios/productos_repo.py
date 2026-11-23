@@ -3,7 +3,6 @@ import sqlite3
 from modelos.producto import Producto
 from utilidades.conexion import conexion
 
-
 CONSTANTES_PRODUCTO = Producto
 
 _PREFIJOS_CATEGORIA = {

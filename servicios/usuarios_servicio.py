@@ -53,7 +53,7 @@ def crear(nombre_completo: str, nombre_usuario: str,
 
         resultado = usuarios_repo.crear(usuario)
         return resultado
-    except:
+    except Exception:
         raise Exception("No se agregó el usuario")
     
 def modificar(usuario_id: int, nombre_completo: str,
