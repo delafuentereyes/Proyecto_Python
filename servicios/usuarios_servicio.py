@@ -90,6 +90,19 @@ def leer_por_nombre_usuario(nombre_usuario: str) -> Usuario:
         raise app_excepciones.UsuarioNoEncontradoError("Ese usuario no existe")
     return usuario
 
+
+def autenticar_login(nombre_usuario: str, password: str) -> Usuario:
+    nombre_usuario = nombre_usuario.strip()
+    password = password.strip()
+
+    usuario = usuarios_repo.leer_por_nombre_usuario(nombre_usuario)
+
+    if usuario is None or usuario.password != password:
+        raise app_excepciones.DatosInvalidosError(
+            "Nombre de usuario o contraseña incorrectos"
+        )
+    return usuario
+
 def eliminar(usuario_id: int) -> bool:
     try:
         usuario = leer_por_id(usuario_id)

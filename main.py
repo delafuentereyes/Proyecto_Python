@@ -1,29 +1,46 @@
-from menus import productos_menu, usuarios_menu, ventas_menu
+import tkinter as tk
 
-def menu_principal():
-    while True:
-        print("\n===== SISTEMA DE TIENDA DE VIDEOJUEGOS =====")
-        print("1. Gestión de productos")
-        print("2. Gestión de usuarios")
-        print("3. Gestión de ventas")
-        print("4. Reportes")
-        print("0. Salir")
+from menus.ui.pantalla_login import PantallaLogin
+from menus.ui.pantalla_home import PantallaHome
+from utilidades import sesion_usuario
 
-        opcion = input("\nSeleccione una opción: ")
+class AppTkinter(tk.Tk):
 
-        if opcion == "1":
-            productos_menu.menu_productos()
-        elif opcion == "2":
-            usuarios_menu.menu_usuarios()
-        elif opcion == "3":
-            ventas_menu.menu_ventas()
-        elif opcion == "4":
-            print("PENDIENTE")
-        elif opcion == "0":
-            print("Saliendo del sistema...")
-            break
-        else:
-            print("Opción no válida")
+    def __init__(self):
+        super().__init__()
+
+        self.title("SISTEMA DE TIENDA DE VIDEOJUEGOS")
+        self.geometry("1000x620")
+        self.minsize(850, 520)
+
+        self._actual: tk.Frame | None = None
+
+        self.mostrar_login()
+
+    def _mostrar(self, frame: tk.Frame):
+        if self._actual is not None:
+            self._actual.destroy()
+        self._actual = frame
+        frame.pack(fill="both", expand=True)
+
+    def mostrar_login(self):
+        sesion_usuario.cerrar()
+
+        self._mostrar(
+            PantallaLogin(self, on_login=self._al_iniciar_sesion)
+        )
+
+    def _al_iniciar_sesion(self, usuario):
+        sesion_usuario.iniciar(usuario)
+
+        self._mostrar(
+            PantallaHome(
+                self,
+                on_logout=self.mostrar_login
+            )
+        )
 
 if __name__ == "__main__":
-    menu_principal()
+    AppTkinter().mainloop()
+
+    
