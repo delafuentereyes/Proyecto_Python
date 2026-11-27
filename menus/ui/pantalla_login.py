@@ -9,10 +9,8 @@ class PantallaLogin(tk.Frame):
         super().__init__(parent, bg=FONDO)
 
         self.on_login = on_login
-
         self._nombre_usuario = tk.StringVar()
         self._password = tk.StringVar()
-
         self._construir()
 
     def _construir(self):
@@ -36,6 +34,5 @@ class PantallaLogin(tk.Frame):
                 self._password.get()
             )
             self.on_login(usuario)
-
         except Exception as e:
             messagebox.showerror("Error de inicio de sesión", str(e))
