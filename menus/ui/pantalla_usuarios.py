@@ -1,7 +1,8 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
 
-from menus.ui.elementos_visuales import (FONDO, FONDO_PANEL, PELIGRO, FUENTE_LABEL, FONDO_BOTON_AGG, FONDO_BOTON_EDIT, entrada, etiqueta, boton, titulo, tabla_base)
+from menus.ui.elementos_visuales import (FONDO, FONDO_PANEL, PELIGRO, FUENTE_LABEL, FONDO_BOTON_AGG, FONDO_BOTON_EDIT, 
+                                         entrada, etiqueta, boton, titulo, tabla_base, centrar_formulario)
 
 from utilidades import sesion_usuario
 from servicios import usuarios_servicio as us
@@ -115,6 +116,7 @@ class FormularioUsuario(tk.Toplevel):
         self._rol = tk.StringVar(value=usuario.rol if usuario else "")
         
         self._construir()
+        centrar_formulario(self, parent)
 
     def _construir(self):
         titulo(self, "Editar usuario" if self._usuario else "Agregar usuario").pack(pady=(24, 4))

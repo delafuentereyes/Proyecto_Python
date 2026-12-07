@@ -22,11 +22,11 @@ def validar(nombre: str, categoria: str, consola: str,
     if not nombre:
         raise app_excepciones.DatosInvalidosError("El nombre del producto es obligatorio", field="nombre")
 
-    if categoria not in CONSTANTES_PRODUCTOS.CATEGORIAS_PRODUCTOS:
-        raise app_excepciones.DatosInvalidosError("La categoría seleccionada no es válida", field="categoria")
-
-    if consola not in CONSTANTES_PRODUCTOS.CONSOLAS:
-        raise app_excepciones.DatosInvalidosError("La consola seleccionada no es válida", field="consola")
+    if categoria in ("Videojuego", "Consola"):
+        if consola not in CONSTANTES_PRODUCTOS.CONSOLAS:
+            raise app_excepciones.DatosInvalidosError("La plataforma seleccionada no es válida", field="consola")
+    else:
+        consola = "No aplica"
 
     if condicion not in CONSTANTES_PRODUCTOS.CONDICIONES_PRODUCTOS:
         raise app_excepciones.DatosInvalidosError("La condición seleccionada no es válida", field="condicion")
