@@ -2,8 +2,11 @@ import sqlite3
 
 from modelos.usuario import Usuario
 from utilidades.conexion import conexion
+from utilidades.encriptaciones import encriptar, desencriptar, esta_encriptado
 
-CONSTANTES_USUARIO = Usuario
+def _password_en_claro(valor: str) -> str:
+    """Descifrar la contraseña si está cifrada."""
+    return desencriptar(valor) if esta_encriptado(valor) else valor
 
 def convert_usuario(fila: sqlite3.Row) -> Usuario | None:
     """Convertir una fila de la BD en un objeto Usuario"""
@@ -14,7 +17,7 @@ def convert_usuario(fila: sqlite3.Row) -> Usuario | None:
         id=fila["id"],
         nombre_completo=fila["nombre_completo"],
         nombre_usuario=fila["nombre_usuario"],
-        password=fila["password"],
+        password=_password_en_claro(fila["password"]),
         rol=fila["rol"]
     )
 
@@ -23,7 +26,7 @@ def crear(usu: Usuario) -> Usuario:
     with conexion() as con:
         cursor = con.execute("""INSERT INTO usuarios (nombre_completo, nombre_usuario, password, rol)
                              VALUES (?, ?, ?, ?)""",
-                             (usu.nombre_completo, usu.nombre_usuario, usu.password, usu.rol)
+                             (usu.nombre_completo, usu.nombre_usuario, encriptar(usu.password), usu.rol)
                              )
         usu.id = cursor.lastrowid
     return usu
@@ -32,8 +35,8 @@ def modificar(usu: Usuario) -> Usuario:
     """Modificar los valores de un usuario"""
     with conexion() as con:
         con.execute("""UPDATE usuarios SET nombre_completo = ?, nombre_usuario = ?, password = ?, rol = ?
-                    WHERE id = ?""", 
-                    (usu.nombre_completo, usu.nombre_usuario, usu.password, usu.rol, usu.id)
+                    WHERE id = ?""",
+                    (usu.nombre_completo, usu.nombre_usuario, encriptar(usu.password), usu.rol, usu.id)
                     )
     return usu
 

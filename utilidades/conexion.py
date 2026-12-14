@@ -1,10 +1,8 @@
 import sqlite3
 from contextlib import contextmanager
-from pathlib import Path
+from utilidades.empaquetado import _rutaFile
 
-RAIZ_PROYECTO = Path(__file__).resolve().parent.parent
-
-RUTA_DB = RAIZ_PROYECTO / "database.sqlite3"
+RUTA_DB = _rutaFile("database.sqlite3")
 
 def obtener_conexion() -> sqlite3.Connection:
     con = sqlite3.connect(RUTA_DB)

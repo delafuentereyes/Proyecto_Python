@@ -1,0 +1,27 @@
+
+# Archivos de Python
+__pycache__/
+*.py[cod]
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Variables de entorno y secretos
+.env
+.env.*
+!.env.example
+/clave.key
+
+# Base de datos local
+/database.sqlite3
+
+# Archivos generados por PyInstaller
+/build/
+/dist/
+
+# Archivos temporales
+*.log
+.DS_Store
+Thumbs.db

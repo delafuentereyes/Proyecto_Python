@@ -1,7 +1,7 @@
 from modelos import detalle_venta
 from servicios import ventas_servicio, productos_servicio, usuarios_servicio
 from excepciones import app_excepciones
-from console_helpers import helper_pedir
+from utilidades.console_helpers import helper_pedir
 
 def menu_ventas():
     while True:
