@@ -13,7 +13,6 @@ def _ruta_Recurso(fileRelativa: str) -> Path:
         base = Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
     else:
         base = Path(__file__).resolve().parent.parent
-
     return base / fileRelativa
 
 def _rutaFile(file: str) -> Path:
@@ -22,12 +21,10 @@ def _rutaFile(file: str) -> Path:
 
     carpeta = Path(os.getenv("LOCALAPPDATA", Path.home())) / NOMBRE_APP
     carpeta.mkdir(parents=True, exist_ok=True)
-
     destino = carpeta / file
 
     if not destino.exists():
         empaquetada = _ruta_Recurso(file)
-
         if empaquetada.exists():
             shutil.copy2(empaquetada, destino)
     return destino

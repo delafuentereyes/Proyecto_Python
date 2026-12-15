@@ -14,7 +14,6 @@ def obtener_conexion() -> sqlite3.Connection:
 @contextmanager
 def conexion():
     con = obtener_conexion()
-
     try:
         yield con
         con.commit()

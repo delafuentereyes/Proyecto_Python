@@ -117,7 +117,6 @@ def crear(ven: Venta) -> Venta:
                 raise ValueError(f"Stock insuficiente para {detalle.producto.nombre}")
     return ven
 
-
 def modificar(ven: Venta) -> Venta:
     """Modificar los valores de una venta"""
     with conexion() as con:

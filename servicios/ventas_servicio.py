@@ -13,7 +13,7 @@ def validar(nombre_cliente: str, detalles: list[DetalleVenta], metodo_pago: str,
     # Validar nombre del cliente
     nombre_cliente = nombre_cliente.strip()
     if not nombre_cliente:
-        nombre_cliente = "Cliente general"
+        raise app_excepciones.DatosInvalidosError("El nombre del cliente es obligatorio", field="nombre_cliente")
 
     # Validar método de pago
     metodo_pago = metodo_pago.strip()
@@ -33,7 +33,6 @@ def validar(nombre_cliente: str, detalles: list[DetalleVenta], metodo_pago: str,
     codigos_productos = []
 
     for detalle in detalles:
-
         # Validar cantidad
         if type(detalle.cantidad) is not int or detalle.cantidad <= 0:
             raise app_excepciones.DatosInvalidosError("La cantidad debe ser un número entero mayor que cero", field="cantidad")
@@ -46,19 +45,16 @@ def validar(nombre_cliente: str, detalles: list[DetalleVenta], metodo_pago: str,
         # Evitar productos duplicados
         if producto.id in codigos_productos:
             raise app_excepciones.DatosInvalidosError("No se puede repetir un producto en los detalles de la venta", field="detalles")
-
         codigos_productos.append(producto.id)
         
         # Validar inventario
         stock_disponible = producto.stock
         if venta_id is not None:
             venta_original = ventas_repo.leer_por_id(venta_id)
-            
             for detalle_original in venta_original.detalles:
                 if detalle_original.producto.id == producto.id:
                     stock_disponible += detalle_original.cantidad
-                    break
-                
+                    break  
         if stock_disponible < detalle.cantidad:
             raise app_excepciones.StockInsuficienteError(f"No hay suficiente inventario para el producto {producto.nombre}")
 

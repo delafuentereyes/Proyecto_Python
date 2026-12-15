@@ -19,7 +19,6 @@ class PantallaProductos(tk.Frame):
         barra.pack(fill="x", padx=20)
 
         titulo(barra, "Mantenimiento de productos").pack(side="left")
-
         boton(barra, "Agregar producto", self.agregar_producto, color=FONDO_BOTON_AGG).pack(side="right")
 
         # Tabla
@@ -55,7 +54,7 @@ class PantallaProductos(tk.Frame):
         busqueda = tk.Frame(self, bg=FONDO)
         busqueda.pack(fill="x", padx=20, pady=8)
 
-        etiqueta(busqueda, "Buscar por código:").pack(side="left")
+        etiqueta(busqueda, "Buscar:").pack(side="left")
         entrada(busqueda, self._codigo_busqueda, width=22).pack(side="left", padx=8)
 
         boton(busqueda, "Buscar", self.buscar, color=FONDO_BOTON_EDIT).pack(side="left")
@@ -85,30 +84,27 @@ class PantallaProductos(tk.Frame):
 
     def buscar(self):
         texto = self._codigo_busqueda.get().strip().upper()
-
         if not texto:
-            messagebox.showwarning("Búsqueda", "Ingrese un código o parte del código del producto", parent=self)
+            messagebox.showwarning("Búsqueda", "Ingrese un código, nombre o parte de ellos", parent=self)
             return
 
         for fila in self._tabla.get_children():
             self._tabla.delete(fila)
 
         productos = ps.leer_todos()
-
         encontrados = [
             p for p in productos
-            if texto in p.codigo.upper()
+            if texto in p.codigo.upper() or texto in p.nombre.upper()
         ]
 
         for producto in encontrados:
             self._insertar_producto(producto)
-
         cantidad = len(encontrados)
         self._lbl.config(text=f"{cantidad} registros")
 
         if cantidad == 0:
-            messagebox.showinfo("Búsqueda", "No se encontraron productos con ese código", parent=self)
-
+            messagebox.showinfo("Búsqueda", "No se encontraron productos con ese código o nombre", parent=self)
+            
     def _insertar_producto(self, p):
         # Los accesorios y figuras no tienen una plataforma asociada.
         plataforma = p.consola if p.categoria in ("Videojuego", "Consola") else "No aplica"
