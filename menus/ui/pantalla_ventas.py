@@ -3,6 +3,7 @@ from tkinter import ttk, messagebox
 
 from menus.ui.elementos_visuales import (FONDO, FONDO_PANEL, TEXTO, TEXTO_SUAVE, BORDE, PELIGRO, FONDO_BOTON_EDIT, FONDO_BOTON_AGG, FUENTE_LABEL, 
                                          entrada, etiqueta, boton, titulo, tabla_base, centrar_formulario)
+from menus.ui.pantalla_factura import PantallaFactura
 from modelos.detalle_venta import DetalleVenta
 from repositorios import productos_repo
 from servicios import ventas_servicio as vs
@@ -67,6 +68,8 @@ class PantallaVentas(tk.Frame):
         self._btn_cancelar.pack(side="right", padx=(8, 0))
         self._btn_editar = boton(acc, "Editar", self._editar_venta, color=FONDO_BOTON_EDIT)
         self._btn_editar.pack(side="right", padx=(8, 0))
+        self._btn_factura = boton(acc, "Ver factura", self._ver_factura, color="#78858B")
+        self._btn_factura.pack(side="right", padx=(8, 0))
 
     def cargar(self):
         self._factura_busqueda.set("")
@@ -129,6 +132,16 @@ class PantallaVentas(tk.Frame):
             return None
 
         return int(seleccion[0])
+
+    def _ver_factura(self):
+        venta_id = self._get_id_seleccionado()
+        if venta_id is None:
+            return
+        try:
+            venta = vs.leer_por_id(venta_id)
+            PantallaFactura(self, venta)
+        except Exception as e:
+            messagebox.showerror("Error", str(e), parent=self)
 
     def registrar_venta(self):
         FormularioVenta(self, on_guardar=self.cargar)
