@@ -96,10 +96,7 @@ class PantallaHome(tk.Frame):
                 1, 1, self._mostrar_reportes
             )
 
-    def _crear_tarjeta(
-        self, parent, nombre, descripcion,
-        fila, columna, comando=None
-    ):
+    def _crear_tarjeta(self, parent, nombre, descripcion, fila, columna, comando=None):
         tarjeta = tk.Frame(
             parent, bg=FONDO_PANEL, padx=25,
             pady=25, highlightbackground=BORDE,
