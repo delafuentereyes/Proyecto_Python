@@ -26,3 +26,12 @@ env/
 .DS_Store
 Thumbs.db
 *.spec
+
+# Archivos generados por PyInstaller
+/build/
+/dist/
+*.spec
+
+# Archivos temporales de Python
+__pycache__/
+*.py[cod]
